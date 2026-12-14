@@ -124,6 +124,9 @@
           >
             Le Bourré croit être : {{ player.shownRole.name || "à choisir" }}
           </li>
+          <li v-if="!session.isSpectator" @click="assignRole">
+            <font-awesome-icon icon="theater-masks" />Attribuer un rôle
+          </li>
           <li
             @click="changePronouns"
             v-if="
@@ -296,6 +299,11 @@ export default {
       if (this.session.isSpectator) return;
       const name = prompt("Nom du joueur", this.player.name) || this.player.name;
       this.updatePlayer("name", name, true);
+    },
+    assignRole() {
+      if (this.session.isSpectator) return;
+      this.isMenuOpen = false;
+      this.$emit("trigger", ["openRoleModal"]);
     },
     removeReminder(reminder) {
       const reminders = [...this.player.reminders];
