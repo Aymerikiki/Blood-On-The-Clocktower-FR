@@ -1,0 +1,53 @@
+/* Thème « clair de lune » */
+@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@500;700&display=swap");
+
+:root {
+  --nuit: #12142b;
+  --ardoise: #252a4d;
+  --ivoire: #ece6d3;
+  --laiton: #c9a24b;
+  --sang: #a3202f;
+}
+
+html body {
+  font-family: "Alegreya Sans", sans-serif;
+  color: var(--ivoire);
+  background: radial-gradient(circle at 18% 16%, #f3ecd2 0 4.5vmin, rgba(243, 236, 210, 0.22) 5vmin, transparent 17vmin),
+    linear-gradient(180deg, #0b0d21 0%, #1d2150 55%, #4a3560 100%) fixed;
+}
+#app h1, #app h2, #app h3, #app h4, #app h5, #app .meta {
+  font-family: "Grenze Gotisch", serif;
+  color: var(--laiton);
+}
+
+#app .button {
+  background: var(--ardoise);
+  border: 1px solid var(--laiton);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  color: var(--ivoire);
+  &:hover:not(.disabled) { background: var(--laiton); color: var(--nuit); }
+  &.townsfolk { background: #1d3f8f; }
+  &.demon { background: var(--sang); }
+  &:focus-visible { outline: 3px solid var(--ivoire); }
+}
+
+#app .menu ul li {
+  background: rgba(18, 20, 43, 0.94);
+  &.headline { background: var(--ardoise); color: var(--laiton); }
+  &:not(.headline):not(.tabs):hover { color: var(--laiton); }
+}
+#app .menu ul li.tabs svg.active, #app .menu ul li.tabs svg:hover { color: var(--laiton); }
+
+#app .modal-backdrop { background: rgba(8, 9, 24, 0.75); backdrop-filter: blur(4px); }
+#app .modal {
+  background: var(--nuit);
+  border: 1px solid var(--laiton);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+#app .player > .name {
+  background: var(--nuit);
+  border: 1px solid var(--laiton);
+  border-radius: 999px;
+}
