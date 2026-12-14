@@ -5,7 +5,7 @@
     :class="{
       public: grimoire.isPublic,
       spectator: session.isSpectator,
-      "roles-revealed": session.areRolesRevealed,
+      'roles-revealed': session.areRolesRevealed,
       vote: session.nomination
     }"
   >
@@ -147,7 +147,6 @@ export default {
     },
     openRoleModal(playerIndex) {
       if (this.session.isSpectator) return;
-      const player = this.players[playerIndex];
       this.selectedPlayer = playerIndex;
       this.$store.commit("toggleModal", "role");
     },
