@@ -260,6 +260,7 @@ export default {
 @import "../vars.scss";
 
 #townsquare {
+  --table-inset: 40px;
   width: 100%;
   height: 100%;
   padding: 20px;
@@ -271,8 +272,15 @@ export default {
 
 .circle {
   padding: 0;
-  width: 100%;
-  height: 100%;
+  width: min(
+    calc(100vw - var(--table-inset)),
+    calc(100vh - var(--table-inset))
+  );
+  height: min(
+    calc(100vw - var(--table-inset)),
+    calc(100vh - var(--table-inset))
+  );
+  flex: 0 0 auto;
   list-style: none;
   margin: 0;
 
@@ -297,6 +305,25 @@ export default {
       width: 50%;
       pointer-events: all;
     }
+  }
+}
+
+@supports (height: 100dvh) {
+  .circle {
+    width: min(
+      calc(100vw - var(--table-inset)),
+      calc(100dvh - var(--table-inset))
+    );
+    height: min(
+      calc(100vw - var(--table-inset)),
+      calc(100dvh - var(--table-inset))
+    );
+  }
+}
+
+@media screen and (max-width: 991.98px) {
+  #townsquare {
+    --table-inset: 20px;
   }
 }
 

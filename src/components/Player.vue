@@ -106,7 +106,14 @@
       </div>
       <div
         class="name"
-        @click="isMenuOpen = !isMenuOpen"
+        role="button"
+        tabindex="0"
+        aria-haspopup="true"
+        :aria-expanded="isMenuOpen ? 'true' : 'false'"
+        title="Ouvrir les actions du joueur"
+        @click="togglePlayerMenu"
+        @keyup.enter.prevent="togglePlayerMenu"
+        @keyup.space.prevent="togglePlayerMenu"
         :class="{ active: isMenuOpen }"
       >
         <span>{{ player.name }}</span>
@@ -117,7 +124,14 @@
       </div>
 
       <transition name="fold">
-        <ul class="menu" v-if="isMenuOpen">
+        <ul ref="playerMenu" class="menu" v-if="isMenuOpen">
+          <li class="menu-heading">
+            {{
+              session.isSpectator
+                ? 'Options du joueur'
+                : 'Actions : ' + player.name
+            }}
+          </li>
           <li
             v-if="!session.isSpectator && player.role.id === 'drunk'"
             class="role-note"
@@ -244,7 +258,7 @@ export default {
       return indexAdjusted < session.lockedVote - 1;
     },
     zoom: function() {
-      const unit = window.innerWidth > window.innerHeight ? "vh" : "vw";
+      const unit = "vmin";
       if (this.players.length < 7) {
         return { width: 18 + this.grimoire.zoom + unit };
       } else if (this.players.length <= 10) {
@@ -259,10 +273,71 @@ export default {
   data() {
     return {
       isMenuOpen: false,
-      isSwap: false
+      isSwap: false,
+      menuRepositionTimer: null
     };
   },
+  mounted() {
+    window.addEventListener("resize", this.repositionPlayerMenu);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener(
+        "resize",
+        this.repositionPlayerMenu
+      );
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener("resize", this.repositionPlayerMenu);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener(
+        "resize",
+        this.repositionPlayerMenu
+      );
+    }
+    window.clearTimeout(this.menuRepositionTimer);
+  },
   methods: {
+    togglePlayerMenu() {
+      this.isMenuOpen = !this.isMenuOpen;
+      if (!this.isMenuOpen) return;
+      this.$nextTick(() => {
+        window.requestAnimationFrame(this.repositionPlayerMenu);
+        window.clearTimeout(this.menuRepositionTimer);
+        this.menuRepositionTimer = window.setTimeout(
+          this.repositionPlayerMenu,
+          260
+        );
+      });
+    },
+    repositionPlayerMenu() {
+      const menu = this.$refs.playerMenu;
+      if (!this.isMenuOpen || !menu) return;
+      menu.style.setProperty("--menu-shift-x", "0px");
+      menu.style.setProperty("--menu-shift-y", "0px");
+      const rect = menu.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const width = viewport ? viewport.width : window.innerWidth;
+      const height = viewport ? viewport.height : window.innerHeight;
+      const leftEdge = viewport ? viewport.offsetLeft : 0;
+      const topEdge = viewport ? viewport.offsetTop : 0;
+      const margin = 12;
+      let shiftX = 0;
+      let shiftY = 0;
+      if (rect.right > leftEdge + width - margin) {
+        shiftX = leftEdge + width - margin - rect.right;
+      }
+      if (rect.left + shiftX < leftEdge + margin) {
+        shiftX += leftEdge + margin - (rect.left + shiftX);
+      }
+      if (rect.bottom > topEdge + height - margin) {
+        shiftY = topEdge + height - margin - rect.bottom;
+      }
+      if (rect.top + shiftY < topEdge + margin) {
+        shiftY += topEdge + margin - (rect.top + shiftY);
+      }
+      menu.style.setProperty("--menu-shift-x", `${shiftX}px`);
+      menu.style.setProperty("--menu-shift-y", `${shiftY}px`);
+    },
     changePronouns() {
       if (this.session.isSpectator && this.player.id !== this.session.playerId)
         return;
@@ -730,6 +805,9 @@ li.move:not(.from) .player .overlay svg.move {
   font-size: 120%;
   line-height: 120%;
   cursor: pointer;
+  touch-action: manipulation;
+  min-height: 40px;
+  align-items: center;
   white-space: nowrap;
   width: 120%;
   background: rgba(0, 0, 0, 0.5);
@@ -754,7 +832,16 @@ li.move:not(.from) .player .overlay svg.move {
 
   #townsquare:not(.spectator) &:hover,
   &.active {
-    color: red;
+    color: #f2d48f;
+    border-color: #c9a24b;
+    background: rgba(37, 42, 77, 0.96);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.4);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ece6d3;
+    outline-offset: 3px;
   }
 
   &:hover .pronouns {
@@ -802,14 +889,60 @@ li.move:not(.from) .player .overlay svg.move {
   left: 110%;
   bottom: -5px;
   text-align: left;
-  white-space: nowrap;
-  background: rgba(0, 0, 0, 0.5);
-  padding: 2px 5px;
-  border-radius: 10px;
-  border: 3px solid #000;
+  white-space: normal;
+  width: max-content;
+  min-width: 190px;
+  max-width: min(270px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(18, 20, 43, 0.97);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid #c9a24b;
   margin-left: 15px;
   cursor: pointer;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  translate: var(--menu-shift-x, 0px) var(--menu-shift-y, 0px);
+
+  @supports (height: 100dvh) {
+    max-height: calc(100dvh - 24px);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    color: #ece6d3;
+    font-size: 0.88rem;
+    line-height: 1.2;
+    white-space: normal;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+
+  li:hover {
+    color: #f2d48f;
+    background: rgba(201, 162, 75, 0.16);
+  }
+
+  li.menu-heading {
+    min-height: 32px;
+    padding: 6px 10px 8px;
+    margin-bottom: 4px;
+    color: #c9a24b;
+    border-bottom: 1px solid rgba(201, 162, 75, 0.3);
+    border-radius: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: default;
+  }
 
   &:before {
     content: " ";
@@ -821,10 +954,6 @@ li.move:not(.from) .player .overlay svg.move {
     right: 100%;
     bottom: 5px;
     margin-right: 2px;
-  }
-
-  li:hover {
-    color: red;
   }
 
   li.disabled {
@@ -843,7 +972,14 @@ li.move:not(.from) .player .overlay svg.move {
   }
 
   svg {
+    flex: 0 0 16px;
     margin-right: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player > .menu li {
+    transition: none;
   }
 }
 
