@@ -14,11 +14,15 @@
             @click="isMaximized = !isMaximized"
             class="top-right-button"
             :icon="['fas', isMaximized ? 'window-minimize' : 'window-maximize']"
+            :title="isMaximized ? 'Réduire la fenêtre' : 'Agrandir la fenêtre'"
+            :aria-label="isMaximized ? 'Réduire la fenêtre' : 'Agrandir la fenêtre'"
           />
           <font-awesome-icon
             @click="close"
             class="top-right-button"
             icon="times-circle"
+            title="Fermer"
+            aria-label="Fermer"
           />
         </div>
         <div class="slot">

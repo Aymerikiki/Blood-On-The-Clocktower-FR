@@ -21,7 +21,7 @@
       loop
     ></video>
     <div class="backdrop"></div>
-    <transition name="blur">
+    <transition name="soft">
       <Intro v-if="!players.length"></Intro>
       <TownInfo v-if="players.length && !session.nomination"></TownInfo>
       <Vote v-if="session.nomination"></Vote>
@@ -224,96 +224,74 @@ ul {
   opacity: 0.5;
 }
 
-.blur-enter-active,
-.blur-leave-active {
-  transition: all 250ms;
-  filter: blur(0);
+.soft-enter-active,
+.soft-leave-active {
+  transition: opacity 140ms ease, transform 140ms ease;
 }
-.blur-enter,
-.blur-leave-to {
+.soft-enter,
+.soft-leave-to {
   opacity: 0;
-  filter: blur(20px);
+  transform: translateY(5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 // Buttons
 .button-group {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: center;
   align-content: center;
   .button {
-    margin: 5px 0;
-    border-radius: 0;
-    &:first-child {
-      border-top-left-radius: 15px;
-      border-bottom-left-radius: 15px;
-    }
-    &:last-child {
-      border-top-right-radius: 15px;
-      border-bottom-right-radius: 15px;
-    }
+    margin: 4px 0;
+    border-radius: 11px;
   }
 }
 .button {
-  padding: 0;
-  border: solid 0.125em transparent;
-  border-radius: 15px;
-  box-shadow: inset 0 1px 1px #9c9c9c, 0 0 10px #000;
-  background: radial-gradient(
-        at 0 -15%,
-        rgba(#fff, 0.07) 70%,
-        rgba(#fff, 0) 71%
-      )
-      0 0/ 80% 90% no-repeat content-box,
-    linear-gradient(#4e4e4e, #040404) content-box,
-    linear-gradient(#292929, #010101) border-box;
-  color: white;
-  font-weight: bold;
-  text-shadow: 1px 1px rgba(0, 0, 0, 0.5);
-  line-height: 170%;
-  margin: 5px auto;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 11px;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.24);
+  background: rgba(37, 42, 59, 0.94);
+  color: #f5f2ea;
+  font-weight: 600;
+  line-height: 1.3;
   cursor: pointer;
-  transition: all 200ms;
-  white-space: nowrap;
+  transition: background 130ms ease, border-color 130ms ease, transform 130ms ease;
+  white-space: normal;
+  text-align: center;
+  svg { margin-right: 0.4em; }
   &:hover {
-    color: red;
+    color: #fff8e9;
+    background: #394057;
+    border-color: rgba(225, 190, 112, 0.5);
+    transform: translateY(-1px);
   }
   &.disabled {
-    color: gray;
+    color: #a4a8b2;
     cursor: default;
     opacity: 0.75;
-  }
-  &:before,
-  &:after {
-    content: " ";
-    display: inline-block;
-    width: 10px;
-    height: 10px;
+    transform: none;
   }
   &.townsfolk {
-    background: radial-gradient(
-          at 0 -15%,
-          rgba(255, 255, 255, 0.07) 70%,
-          rgba(255, 255, 255, 0) 71%
-        )
-        0 0/80% 90% no-repeat content-box,
-      linear-gradient(#0031ad, rgba(5, 0, 0, 0.22)) content-box,
-      linear-gradient(#292929, #001142) border-box;
-    box-shadow: inset 0 1px 1px #002c9c, 0 0 10px #000;
-    &:hover:not(.disabled) {
-      color: #008cf7;
-    }
+    background: rgba(30, 71, 108, 0.92);
+    border-color: rgba(114, 175, 221, 0.35);
+    &:hover:not(.disabled) { background: #285d88; }
   }
   &.demon {
-    background: radial-gradient(
-          at 0 -15%,
-          rgba(255, 255, 255, 0.07) 70%,
-          rgba(255, 255, 255, 0) 71%
-        )
-        0 0/80% 90% no-repeat content-box,
-      linear-gradient(#ad0000, rgba(5, 0, 0, 0.22)) content-box,
-      linear-gradient(#292929, #420000) border-box;
-    box-shadow: inset 0 1px 1px #9c0000, 0 0 10px #000;
+    background: rgba(115, 39, 48, 0.95);
+    border-color: rgba(232, 123, 123, 0.35);
+    &:hover:not(.disabled) { background: #8e3b46; }
   }
 }
 

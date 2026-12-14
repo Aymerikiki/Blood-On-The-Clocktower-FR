@@ -3,11 +3,15 @@
     <img src="static/apple-icon.png" alt="" class="logo" />
     <div>
       <h1>La nuit tombe sur le village</h1>
-      <p>Ajoutez des joueurs pour former le cercle, ou rejoignez une partie.</p>
-      <span class="button" @click="toggleMenu">
+      <p class="intro-copy">Pour jouer autour d’une table, ajoute les joueurs. À distance, crée une partie en ligne et partage le lien.</p>
+      <button class="menu-trigger" type="button" @click="toggleMenu">
         <font-awesome-icon icon="cog" /> Ouvrir le menu
-      </span>
-      <p>Raccourcis : <b>A</b> ajoute un joueur, <b>J</b> rejoint une partie.</p>
+      </button>
+      <div class="quick-start">
+        <div><span class="step-number">1</span><span><strong>Ajouter les joueurs</strong><small>Onglet Joueurs ou touche <kbd>A</kbd></small></span></div>
+        <div><span class="step-number">2</span><span><strong>Créer une partie en ligne</strong><small>Onglet En ligne ou touche <kbd>H</kbd></small></span></div>
+        <div><span class="step-number">3</span><span><strong>Inviter les joueurs</strong><small>Copier le lien joueur ; <kbd>J</kbd> permet de rejoindre</small></span></div>
+      </div>
       <div class="footer">
         Projet libre (GPL-3.0), adapté de
         <a href="https://github.com/bra1n/townsquare" target="_blank">townsquare</a>.
@@ -43,17 +47,103 @@ export default {
 // Intro
 .intro {
   text-align: center;
-  width: min(540px, 90%);
-  font-size: 110%;
+  width: min(560px, calc(100vw - 32px));
+  font-size: 100%;
   position: absolute;
-  padding: 24px 32px;
-  background: rgba(18, 20, 43, 0.9);
-  border: 1px solid #c9a24b;
-  border-radius: 200px 200px 16px 16px;
-  padding-top: 64px;
+  padding: 38px clamp(22px, 5vw, 42px) 28px;
+  background: rgba(16, 20, 34, 0.88);
+  border: 1px solid rgba(225, 190, 112, 0.52);
+  border-radius: 26px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
   z-index: 3;
   display: flex;
   justify-content: center;
+  color: #f5f2ea;
+
+  h1 {
+    font-family: "Roboto Condensed", sans-serif;
+    font-size: clamp(1.7rem, 5vw, 2.45rem);
+    line-height: 1.12;
+    letter-spacing: 0.01em;
+    margin-bottom: 10px;
+  }
+
+  .intro-copy {
+    max-width: 390px;
+    margin: 0 auto 20px;
+    color: rgba(245, 242, 234, 0.78);
+    font-size: 0.95em;
+  }
+
+  .menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 18px;
+    border: 1px solid rgba(238, 203, 125, 0.7);
+    border-radius: 12px;
+    background: #d7ad62;
+    color: #1d1b19;
+    font: 600 0.9rem "Roboto Condensed", sans-serif;
+    cursor: pointer;
+    transition: background 140ms ease, transform 140ms ease;
+
+    &:hover {
+      background: #e7c37d;
+      transform: translateY(-1px);
+    }
+    &:focus-visible {
+      outline: 3px solid #fff1c8;
+      outline-offset: 3px;
+    }
+  }
+
+  .quick-start {
+    display: grid;
+    gap: 9px;
+    margin: 23px auto 20px;
+    max-width: 390px;
+    text-align: left;
+
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+    strong, small { display: block; }
+    strong { font-size: 0.88rem; font-weight: 600; }
+    small { margin-top: 2px; color: rgba(245, 242, 234, 0.66); font-size: 0.76rem; }
+  }
+
+  .step-number {
+    display: grid;
+    flex: 0 0 27px;
+    height: 27px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(215, 173, 98, 0.18);
+    color: #f1cf8b;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  kbd {
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 0 4px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #f5f2ea;
+    font: inherit;
+    text-align: center;
+  }
   a {
     color: white;
   }
@@ -64,13 +154,11 @@ export default {
     top: 100%;
     margin-top: 2vh;
     padding: 10px;
-    background: rgba(0, 0, 0, 0.5);
-    border: 3px solid black;
-    border-radius: 10px;
+    background: rgba(16, 20, 34, 0.94);
+    border: 1px solid rgba(225, 190, 112, 0.5);
+    border-radius: 12px;
 
-    &:hover {
-      color: red;
-    }
+    &:hover { color: #f1cf8b; }
     img {
       width: 120px;
       display: block;
@@ -83,15 +171,25 @@ export default {
     position: absolute;
     bottom: 100%;
     width: 25vh;
-    margin-bottom: 2vh;
+    margin-bottom: 18px;
     max-width: 192px;
     border-radius: 50%;
-    box-shadow: 0 0 10px black;
-    border: 3px solid black;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    border: 2px solid rgba(225, 190, 112, 0.55);
   }
   .footer {
-    font-size: 60%;
-    opacity: 0.75;
+    max-width: 420px;
+    margin: 0 auto;
+    color: rgba(245, 242, 234, 0.55);
+    font-size: 0.62rem;
+    line-height: 1.45;
   }
+}
+
+@media (max-height: 680px) {
+  .intro { padding-top: 26px; padding-bottom: 20px; }
+  .intro img.logo { width: 15vh; margin-bottom: 10px; }
+  .intro .quick-start { gap: 5px; margin: 14px auto; }
+  .intro .quick-start > div { padding: 6px 9px; }
 }
 </style>

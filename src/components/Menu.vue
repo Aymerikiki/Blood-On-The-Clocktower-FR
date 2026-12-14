@@ -5,8 +5,8 @@
       v-show="session.voteHistory.length && session.sessionId"
       @click="toggleModal('voteHistory')"
       :title="
-        `${session.voteHistory.length} recent ${
-          session.voteHistory.length == 1 ? 'nomination' : 'nominations'
+        `${session.voteHistory.length} ${
+          session.voteHistory.length == 1 ? 'nomination récente' : 'nominations récentes'
         }`
       "
     >
@@ -22,8 +22,8 @@
       v-if="session.sessionId"
       @click="leaveSession"
       :title="
-        `${session.playerCount} other players in this session${
-          session.ping ? ' (' + session.ping + 'ms latency)' : ''
+        `${session.playerCount} ${session.playerCount === 1 ? 'autre joueur' : 'autres joueurs'} dans cette partie${
+          session.ping ? ' (latence : ' + session.ping + ' ms)' : ''
         }`
       "
     >
@@ -31,31 +31,72 @@
       {{ session.playerCount }}
     </span>
     <div class="menu" :class="{ open: grimoire.isMenuOpen }">
-      <font-awesome-icon icon="cog" @click="toggleMenu" />
+      <button
+        class="menu-toggle"
+        type="button"
+        @click="toggleMenu"
+        :aria-expanded="grimoire.isMenuOpen"
+        aria-label="Ouvrir ou fermer le menu"
+        title="Ouvrir ou fermer le menu"
+      >
+        <font-awesome-icon icon="cog" />
+      </button>
       <ul>
         <li class="tabs" :class="tab">
-          <font-awesome-icon icon="book-open" @click="tab = 'grimoire'" />
-          <font-awesome-icon icon="broadcast-tower" @click="tab = 'session'" />
-          <font-awesome-icon
-            icon="users"
+          <button
+            type="button"
+            :class="{ active: tab === 'grimoire' }"
+            title="Réglages du grimoire"
+            @click="tab = 'grimoire'"
+          >
+            <font-awesome-icon icon="book-open" /><span>Grimoire</span>
+          </button>
+          <button
+            type="button"
+            :class="{ active: tab === 'session' }"
+            title="Créer ou rejoindre une partie"
+            @click="tab = 'session'"
+          >
+            <font-awesome-icon icon="broadcast-tower" /><span>En ligne</span>
+          </button>
+          <button
+            type="button"
             v-if="!session.isSpectator"
+            :class="{ active: tab === 'players' }"
+            title="Gérer les joueurs"
             @click="tab = 'players'"
-          />
-          <font-awesome-icon icon="theater-masks" @click="tab = 'characters'" />
-          <font-awesome-icon icon="question" @click="tab = 'help'" />
+          >
+            <font-awesome-icon icon="users" /><span>Joueurs</span>
+          </button>
+          <button
+            type="button"
+            :class="{ active: tab === 'characters' }"
+            title="Choisir les personnages"
+            @click="tab = 'characters'"
+          >
+            <font-awesome-icon icon="theater-masks" /><span>Rôles</span>
+          </button>
+          <button
+            type="button"
+            :class="{ active: tab === 'help' }"
+            title="Aide et fiches"
+            @click="tab = 'help'"
+          >
+            <font-awesome-icon icon="question" /><span>Aide</span>
+          </button>
         </li>
 
         <template v-if="tab === 'grimoire'">
           <!-- Grimoire -->
           <li class="headline">Grimoire</li>
           <li @click="toggleGrimoire" v-if="players.length">
-            <template v-if="!grimoire.isPublic">Hide</template>
-            <template v-if="grimoire.isPublic">Show</template>
+            <template v-if="!grimoire.isPublic">Afficher le grimoire</template>
+            <template v-if="grimoire.isPublic">Masquer le grimoire</template>
             <em>[G]</em>
           </li>
           <li @click="toggleNight" v-if="!session.isSpectator">
-            <template v-if="!grimoire.isNight">Switch to Night</template>
-            <template v-if="grimoire.isNight">Switch to Day</template>
+            <template v-if="!grimoire.isNight">Passer à la nuit</template>
+            <template v-if="grimoire.isNight">Passer au jour</template>
             <em>[S]</em>
           </li>
           <li @click="toggleNightOrder" v-if="players.length">
@@ -88,7 +129,7 @@
             <em><font-awesome-icon icon="image"/></em>
           </li>
           <li v-if="!edition.isOfficial" @click="imageOptIn">
-            <small>Show Custom Images</small>
+            <small>Afficher les images personnalisées</small>
             <em
               ><font-awesome-icon
                 :icon="[
@@ -98,7 +139,7 @@
             /></em>
           </li>
           <li @click="toggleStatic">
-            Sans animations
+            Réduire les animations
             <em
               ><font-awesome-icon
                 :icon="['fas', grimoire.isStatic ? 'check-square' : 'square']"
@@ -116,14 +157,14 @@
         <template v-if="tab === 'session'">
           <!-- Session -->
           <li class="headline" v-if="session.sessionId">
-            {{ session.isSpectator ? "Joueur" : "Conteur" }}
+            {{ session.isSpectator ? "Joueur" : "Conteur" }} · Partie {{ session.sessionId }}
           </li>
           <li class="headline" v-else>
             Partie en ligne
           </li>
           <template v-if="!session.sessionId">
-            <li @click="hostSession">Host (Storyteller)<em>[H]</em></li>
-            <li @click="joinSession">Join (Player)<em>[J]</em></li>
+            <li @click="hostSession">Créer une partie<em>[H]</em></li>
+            <li @click="joinSession">Rejoindre une partie<em>[J]</em></li>
           </template>
           <template v-else>
             <li v-if="session.ping">
@@ -131,8 +172,8 @@
               <em>{{ session.ping }}ms</em>
             </li>
             <li @click="copySessionUrl">
-              Copier le lien joueur
-              <em><font-awesome-icon icon="copy"/></em>
+              {{ linkCopied ? "Lien copié !" : "Copier le lien d’invitation" }}
+              <em><font-awesome-icon :icon="linkCopied ? 'check-square' : 'copy'" /></em>
             </li>
             <li v-if="!session.isSpectator" @click="distributeRoles">
               Envoyer les personnages
@@ -154,13 +195,13 @@
         <template v-if="tab === 'players' && !session.isSpectator">
           <!-- Users -->
           <li class="headline">Joueurs</li>
-          <li @click="addPlayer" v-if="players.length < 20">Add<em>[A]</em></li>
+          <li @click="addPlayer" v-if="players.length < 20">Ajouter un joueur<em>[A]</em></li>
           <li @click="randomizeSeatings" v-if="players.length > 2">
-            Mélanger
+            Mélanger les sièges
             <em><font-awesome-icon icon="dice"/></em>
           </li>
           <li @click="clearPlayers" v-if="players.length">
-            Tout retirer
+            Vider le cercle
             <em><font-awesome-icon icon="trash-alt"/></em>
           </li>
         </template>
@@ -169,14 +210,14 @@
           <!-- Characters -->
           <li class="headline">Personnages</li>
           <li v-if="!session.isSpectator" @click="toggleModal('edition')">
-            Choisir le script
+            Choisir un script
             <em>[E]</em>
           </li>
           <li
             @click="toggleModal('roles')"
             v-if="!session.isSpectator && players.length > 4"
           >
-            Choisir et distribuer
+            Choisir et répartir les rôles
             <em>[C]</em>
           </li>
           <li v-if="!session.isSpectator" @click="toggleModal('fabled')">
@@ -193,7 +234,7 @@
           <!-- Help -->
           <li class="headline">Aide</li>
           <li @click="toggleModal('reference')">
-            Fiche des rôles
+            Fiche des personnages
             <em>[R]</em>
           </li>
           <li @click="toggleModal('nightOrder')">
@@ -206,7 +247,7 @@
           </li>
           <li>
             <a href="https://discord.gg/Gd7ybwWbFk" target="_blank">
-              Join Discord
+              Rejoindre le Discord
             </a>
             <em>
               <a href="https://discord.gg/Gd7ybwWbFk" target="_blank">
@@ -240,12 +281,15 @@ export default {
   },
   data() {
     return {
-      tab: "grimoire"
+      tab: "grimoire",
+      linkCopied: false
     };
   },
   methods: {
     setBackground() {
-      const background = prompt("Enter custom background URL");
+      const background = prompt(
+        "Adresse de l’image de fond (laisser vide pour rétablir l’image par défaut)"
+      );
       if (background || background === "") {
         this.$store.commit("setBackground", background);
       }
@@ -253,7 +297,7 @@ export default {
     hostSession() {
       if (this.session.sessionId) return;
       const sessionId = prompt(
-        "Enter a channel number / name for your session",
+        "Choisis un code de partie que tes joueurs pourront saisir",
         Math.round(Math.random() * 10000)
       );
       if (sessionId) {
@@ -266,12 +310,17 @@ export default {
     copySessionUrl() {
       const url = window.location.href.split("#")[0];
       const link = url + "#" + this.session.sessionId;
-      navigator.clipboard.writeText(link);
+      navigator.clipboard.writeText(link).then(() => {
+        this.linkCopied = true;
+        window.setTimeout(() => {
+          this.linkCopied = false;
+        }, 1800);
+      });
     },
     distributeRoles() {
       if (this.session.isSpectator) return;
       const popup =
-        "Do you want to distribute assigned characters to all SEATED players?";
+        "Envoyer les personnages attribués aux joueurs qui ont pris un siège ?";
       if (confirm(popup)) {
         this.$store.commit("session/distributeRoles", true);
         setTimeout(
@@ -284,7 +333,7 @@ export default {
     },
     imageOptIn() {
       const popup =
-        "Are you sure you want to allow custom images? A malicious script file author might track your IP address this way.";
+        "Afficher les images personnalisées ? Un script inconnu peut charger des images depuis un serveur externe.";
       if (this.grimoire.isImageOptIn || confirm(popup)) {
         this.toggleImageOptIn();
       }
@@ -292,7 +341,7 @@ export default {
     joinSession() {
       if (this.session.sessionId) return this.leaveSession();
       let sessionId = prompt(
-        "Enter the channel number / name of the session you want to join"
+        "Saisis le code de la partie ou colle son lien d’invitation"
       );
       if (sessionId.match(/^https?:\/\//i)) {
         sessionId = sessionId.split("#").pop();
@@ -305,7 +354,7 @@ export default {
       }
     },
     leaveSession() {
-      if (confirm("Are you sure you want to leave the active live game?")) {
+      if (confirm("Quitter cette partie en ligne ?")) {
         this.$store.commit("session/setSpectator", false);
         this.$store.commit("session/setSessionId", "");
       }
@@ -313,20 +362,24 @@ export default {
     addPlayer() {
       if (this.session.isSpectator) return;
       if (this.players.length >= 20) return;
-      const name = prompt("Player name");
+      const name = prompt("Nom du joueur");
       if (name) {
         this.$store.commit("players/add", name);
       }
     },
     randomizeSeatings() {
       if (this.session.isSpectator) return;
-      if (confirm("Are you sure you want to randomize seatings?")) {
+      if (confirm("Mélanger l’ordre des joueurs autour du cercle ?")) {
         this.$store.dispatch("players/randomize");
       }
     },
     clearPlayers() {
       if (this.session.isSpectator) return;
-      if (confirm("Are you sure you want to remove all players?")) {
+      if (
+        confirm(
+          "Retirer tous les joueurs du cercle ? Cette action ne peut pas être annulée."
+        )
+      ) {
         // abort vote if in progress
         if (this.session.nomination) {
           this.$store.commit("session/nomination");
@@ -335,7 +388,7 @@ export default {
       }
     },
     clearRoles() {
-      if (confirm("Are you sure you want to remove all player roles?")) {
+      if (confirm("Retirer les personnages attribués à tous les joueurs ?")) {
         this.$store.dispatch("players/clearRoles");
       }
     },
@@ -362,31 +415,17 @@ export default {
 <style scoped lang="scss">
 @import "../vars.scss";
 
-// success animation
-@keyframes greenToWhite {
-  from {
-    color: green;
-  }
-  to {
-    color: white;
-  }
-}
-
 // Controls
 #controls {
   position: absolute;
-  right: 3px;
-  top: 3px;
+  right: 12px;
+  top: 12px;
   text-align: right;
   padding-right: 50px;
   z-index: 75;
 
   svg {
     filter: drop-shadow(0 0 5px rgba(0, 0, 0, 1));
-    &.success {
-      animation: greenToWhite 1s normal forwards;
-      animation-iteration-count: 1;
-    }
   }
 
   > span {
@@ -420,118 +459,143 @@ export default {
 }
 
 .menu {
-  width: 220px;
-  transform-origin: 200px 22px;
-  transition: transform 500ms cubic-bezier(0.68, -0.55, 0.27, 1.55);
-  transform: rotate(-90deg);
+  width: min(350px, calc(100vw - 24px));
   position: absolute;
   right: 0;
   top: 0;
+  text-align: right;
 
-  &.open {
-    transform: rotate(0deg);
+  &.open > ul {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
   }
 
-  > svg {
+  .menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
     cursor: pointer;
-    background: rgba(0, 0, 0, 0.5);
-    border: 3px solid black;
-    width: 40px;
-    height: 50px;
-    margin-bottom: -8px;
-    border-bottom: 0;
-    border-radius: 10px 10px 0 0;
-    padding: 5px 5px 15px;
+    color: #f5f2ea;
+    background: rgba(18, 22, 36, 0.94);
+    border: 1px solid rgba(225, 190, 112, 0.52);
+    border-radius: 14px;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34);
+    font-size: 17px;
+    transition: background 130ms ease, border-color 130ms ease;
+
+    &:hover { background: #303247; border-color: #e1be70; }
+    &:focus-visible { outline: 3px solid #fff1c8; outline-offset: 3px; }
   }
 
   a {
-    color: white;
+    color: #f5f2ea;
     text-decoration: none;
-    &:hover {
-      color: red;
-    }
+    &:hover { color: #f1cf8b; }
   }
 
-  ul {
+  > ul {
     display: flex;
     list-style-type: none;
     padding: 0;
-    margin: 0;
+    margin: 9px 0 0;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 0 10px black;
-    border: 3px solid black;
-    border-radius: 10px 0 10px 10px;
+    color: #f5f2ea;
+    text-align: left;
+    background: rgba(16, 20, 34, 0.97);
+    border: 1px solid rgba(225, 190, 112, 0.48);
+    border-radius: 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-7px) scale(0.985);
+    transform-origin: top right;
+    transition: opacity 150ms ease, transform 150ms ease, visibility 150ms;
 
     li {
-      padding: 2px 5px;
-      color: white;
+      padding: 10px 14px;
+      color: rgba(245, 242, 234, 0.92);
       text-align: left;
-      background: rgba(0, 0, 0, 0.7);
+      background: transparent;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 30px;
+      min-height: 42px;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+      font-size: 0.88rem;
+      line-height: 1.25;
 
       &.tabs {
-        display: flex;
-        padding: 0;
-        svg {
-          flex-grow: 1;
-          flex-shrink: 0;
-          height: 35px;
-          border-bottom: 3px solid black;
-          border-right: 3px solid black;
-          padding: 5px 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        padding: 7px;
+        gap: 4px;
+        background: rgba(255, 255, 255, 0.035);
+
+        button {
+          min-width: 0;
+          min-height: 54px;
+          padding: 6px 2px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          color: rgba(245, 242, 234, 0.68);
+          background: transparent;
+          border: 1px solid transparent;
+          border-radius: 10px;
+          font: inherit;
+          font-size: 0.64rem;
           cursor: pointer;
-          transition: color 250ms;
-          &:hover {
-            color: red;
-          }
-          &:last-child {
-            border-right: 0;
-          }
-        }
-        &.grimoire .fa-book-open,
-        &.players .fa-users,
-        &.characters .fa-theater-masks,
-        &.session .fa-broadcast-tower,
-        &.help .fa-question {
-          background: linear-gradient(
-            to bottom,
-            $townsfolk 0%,
-            rgba(0, 0, 0, 0.5) 100%
-          );
+          transition: color 130ms ease, background 130ms ease;
+
+          svg { font-size: 15px; }
+          &:hover, &.active { color: #f1cf8b; background: rgba(215, 173, 98, 0.12); }
+          &.active { border-color: rgba(225, 190, 112, 0.26); }
+          &:focus-visible { outline: 2px solid #f1cf8b; outline-offset: 1px; }
         }
       }
 
       &:not(.headline):not(.tabs):hover {
         cursor: pointer;
-        color: red;
+        color: #f1cf8b;
+        background: rgba(255, 255, 255, 0.055);
       }
 
       em {
-        flex-grow: 0;
+        flex: 0 0 auto;
         font-style: normal;
-        margin-left: 10px;
-        font-size: 80%;
+        color: rgba(245, 242, 234, 0.58);
+        font-size: 0.76rem;
+        white-space: nowrap;
       }
     }
 
     .headline {
-      font-family: PiratesBay, sans-serif;
-      letter-spacing: 1px;
-      padding: 0 10px;
-      text-align: center;
-      justify-content: center;
-      background: linear-gradient(
-        to right,
-        $townsfolk 0%,
-        rgba(0, 0, 0, 0.5) 20%,
-        rgba(0, 0, 0, 0.5) 80%,
-        $demon 100%
-      );
+      min-height: 38px;
+      padding: 8px 14px;
+      color: #f1cf8b;
+      background: rgba(215, 173, 98, 0.09);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
     }
   }
+}
+
+@media (max-width: 420px) {
+  .menu { width: min(350px, calc(100vw - 20px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu *, .menu *::before, .menu *::after { transition-duration: 0.01ms !important; }
 }
 </style>

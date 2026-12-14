@@ -8,16 +8,16 @@
       @click="toggleModal('reference')"
       icon="address-card"
       class="toggle"
-      title="Show Character Reference"
+      title="Afficher la fiche des personnages"
     />
     <h3>
-      Night Order
+      Ordre de nuit
       <font-awesome-icon icon="cloud-moon" />
-      {{ edition.name || "Custom Script" }}
+      {{ edition.name || "Script personnalisé" }}
     </h3>
     <div class="night">
       <ul class="first">
-        <li class="headline">First Night</li>
+        <li class="headline">Première nuit</li>
         <li
           v-for="role in rolesFirstNight"
           :key="role.name"
@@ -56,7 +56,7 @@
         </li>
       </ul>
       <ul class="other">
-        <li class="headline">Other Nights</li>
+        <li class="headline">Autres nuits</li>
         <li
           v-for="role in rolesOtherNight"
           :key="role.name"
@@ -114,24 +114,23 @@ export default {
         rolesFirstNight.push(
           {
             id: "evil",
-            name: "Minion info",
+            name: "Informations des Sbires",
             firstNight: 5,
             team: "minion",
             players: this.players.filter(p => p.role.team === "minion"),
             firstNightReminder:
-              "• If more than one Minion, they all make eye contact with each other. " +
-              "• Show the “This is the Demon” card. Point to the Demon."
+              "• S’il y a plusieurs Sbires, ils se reconnaissent entre eux. " +
+              "• Montrez la carte « Voici le Démon » et désignez le Démon."
           },
           {
             id: "evil",
-            name: "Demon info & bluffs",
+            name: "Informations du Démon et bluffs",
             firstNight: 8,
             team: "demon",
             players: this.players.filter(p => p.role.team === "demon"),
             firstNightReminder:
-              "• Show the “These are your minions” card. Point to each Minion. " +
-              "• Show the “These characters are not in play” card. Show 3 character tokens of good " +
-              "characters not in play."
+              "• Montrez la carte « Voici vos Sbires » et désignez-les. " +
+              "• Montrez la carte « Ces personnages ne sont pas en jeu », puis trois personnages du camp du Bien absents de la partie."
           }
         );
       }

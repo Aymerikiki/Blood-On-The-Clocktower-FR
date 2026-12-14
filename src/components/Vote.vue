@@ -15,9 +15,9 @@
       </em>
       pour
       <em v-if="nominee.role.team !== 'traveler'">
-        (majority is {{ Math.ceil(alive / 2) }})
+        (majorité : {{ Math.ceil(alive / 2) }})
       </em>
-      <em v-else>(majority is {{ Math.ceil(players.length / 2) }})</em>
+      <em v-else>(majorité : {{ Math.ceil(players.length / 2) }})</em>
 
       <template v-if="!session.isSpectator">
         <div v-if="!session.isVoteInProgress && session.lockedVote < 1">
@@ -41,7 +41,7 @@
             Décompte
           </div>
           <div class="button" v-if="!session.isVoteInProgress" @click="start">
-            {{ session.lockedVote ? "Restart" : "Start" }}
+            {{ session.lockedVote ? "Recommencer" : "Commencer" }}
           </div>
           <template v-else>
             <div
@@ -49,11 +49,11 @@
               :class="{ disabled: !session.lockedVote }"
               @click="pause"
             >
-              {{ voteTimer ? "Pause" : "Resume" }}
+              {{ voteTimer ? "Pause" : "Reprendre" }}
             </div>
             <div class="button" @click="stop">Réinitialiser</div>
           </template>
-          <div class="button demon" @click="finish">Close</div>
+          <div class="button demon" @click="finish">Terminer</div>
         </div>
         <div class="button-group mark" v-if="nominee.role.team !== 'traveler'">
           <div
@@ -63,16 +63,16 @@
             }"
             @click="setMarked"
           >
-            Mark for execution
+            Marquer pour l’exécution
           </div>
           <div class="button" @click="removeMarked">
-            Clear mark
+            Retirer le marqueur
           </div>
         </div>
       </template>
       <template v-else-if="canVote">
         <div v-if="!session.isVoteInProgress">
-          {{ session.votingSpeed / 1000 }} seconds between votes
+          {{ session.votingSpeed / 1000 }} secondes entre les votes
         </div>
         <div class="button-group">
           <div
@@ -80,22 +80,22 @@
             @click="vote(false)"
             :class="{ disabled: !currentVote }"
           >
-            Hand DOWN
+            Ne pas voter
           </div>
           <div
             class="button demon"
             @click="vote(true)"
             :class="{ disabled: currentVote }"
           >
-            Hand UP
+            Voter
           </div>
         </div>
       </template>
       <div v-else-if="!player">
-        Please claim a seat to vote.
+        Prends un siège pour pouvoir voter.
       </div>
     </div>
-    <transition name="blur">
+      <transition name="soft">
       <div
         class="countdown"
         v-if="session.isVoteInProgress && !session.lockedVote"
@@ -103,7 +103,7 @@
         <span>3</span>
         <span>2</span>
         <span>1</span>
-        <span>GO</span>
+        <span>VOTE !</span>
         <audio
           :autoplay="!grimoire.isMuted"
           src="../assets/sounds/countdown.mp3"

@@ -8,11 +8,11 @@
       @click="clearVoteHistory"
       icon="trash-alt"
       class="clear"
-      title="Clear vote history"
+      title="Effacer l’historique des votes"
       v-if="session.isSpectator"
     />
 
-    <h3>Vote history</h3>
+    <h3>Historique des votes</h3>
 
     <template v-if="!session.isSpectator">
       <div class="options">
@@ -23,26 +23,26 @@
               session.isVoteHistoryAllowed ? 'check-square' : 'square'
             ]"
           />
-          Accessible to players
+          Visible par les joueurs
         </div>
         <div class="option" @click="clearVoteHistory">
           <font-awesome-icon icon="trash-alt" />
-          Clear for everyone
+          Effacer pour tout le monde
         </div>
       </div>
     </template>
     <table>
       <thead>
         <tr>
-          <td>Time</td>
-          <td>Nominator</td>
-          <td>Nominee</td>
+          <td>Heure</td>
+          <td>Nominant</td>
+          <td>Cible</td>
           <td>Type</td>
           <td>Votes</td>
-          <td>Majority</td>
+          <td>Majorité</td>
           <td>
             <font-awesome-icon icon="user-friends" />
-            Voters
+            Votants
           </td>
         </tr>
       </thead>
@@ -63,7 +63,7 @@
           </td>
           <td>{{ vote.nominator }}</td>
           <td>{{ vote.nominee }}</td>
-          <td>{{ vote.type }}</td>
+          <td>{{ vote.type === "Exile" ? "Exil" : "Exécution" }}</td>
           <td>
             {{ vote.votes.length }}
             <font-awesome-icon icon="hand-paper" />
