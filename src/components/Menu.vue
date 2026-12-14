@@ -214,11 +214,16 @@
             <em>[E]</em>
           </li>
           <li
-            @click="toggleModal('roles')"
-            v-if="!session.isSpectator && players.length > 4"
+            @click="openRolesModal"
+            v-if="!session.isSpectator"
+            :class="{ disabled: nonTravelers < 5 }"
+            :title="nonTravelers < 5 ? 'Il faut au moins 5 joueurs hors Voyageurs' : ''"
           >
-            Choisir et répartir les rôles
-            <em>[C]</em>
+            Répartir les rôles au hasard
+            <em>{{ nonTravelers < 5 ? '5 joueurs min.' : '[C]' }}</em>
+          </li>
+          <li class="menu-hint" v-if="!session.isSpectator && players.length">
+            Pour attribuer un rôle individuellement, cliquez sur le jeton d’un joueur.
           </li>
           <li v-if="!session.isSpectator" @click="toggleModal('fabled')">
             Ajouter une Légende
@@ -272,12 +277,13 @@
 </template>
 
 <script>
-import { mapMutations, mapState } from "vuex";
+import { mapGetters, mapMutations, mapState } from "vuex";
 
 export default {
   computed: {
     ...mapState(["grimoire", "session", "edition"]),
-    ...mapState("players", ["players"])
+    ...mapState("players", ["players"]),
+    ...mapGetters("players", ["nonTravelers"])
   },
   data() {
     return {
@@ -349,7 +355,7 @@ export default {
       if (sessionId) {
         this.$store.commit("session/clearVoteHistory");
         this.$store.commit("session/setSpectator", true);
-        this.$store.commit("toggleGrimoire", false);
+        this.$store.commit("toggleGrimoire", true);
         this.$store.commit("session/setSessionId", sessionId);
       }
     },
@@ -386,6 +392,14 @@ export default {
         }
         this.$store.commit("players/clear");
       }
+    },
+    openRolesModal() {
+      if (this.session.isSpectator) return;
+      if (this.nonTravelers < 5) {
+        alert("La répartition aléatoire nécessite au moins 5 joueurs, sans compter les Voyageurs.");
+        return;
+      }
+      this.toggleModal("roles");
     },
     clearRoles() {
       if (confirm("Retirer les personnages attribués à tous les joueurs ?")) {
@@ -561,6 +575,12 @@ export default {
           &.active { border-color: rgba(225, 190, 112, 0.26); }
           &:focus-visible { outline: 2px solid #f1cf8b; outline-offset: 1px; }
         }
+      }
+
+      &.menu-hint {
+        cursor: default;
+        color: rgba(245, 242, 234, 0.62);
+        font-size: 0.76rem;
       }
 
       &:not(.headline):not(.tabs):hover {
