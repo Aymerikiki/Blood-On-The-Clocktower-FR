@@ -117,6 +117,7 @@ export default new Vuex.Store({
       reminder: false,
       role: false,
       roles: false,
+      tokenPicker: false,
       voteHistory: false
     },
     edition: editionJSONbyId.get("tb"),

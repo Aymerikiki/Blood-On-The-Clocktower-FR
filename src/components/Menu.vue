@@ -213,6 +213,10 @@
             Choisir un script
             <em>[E]</em>
           </li>
+          <li v-if="!session.isSpectator" @click="toggleModal('tokenPicker')">
+            Afficher les jetons
+            <em><font-awesome-icon icon="address-card" /></em>
+          </li>
           <li
             @click="openRolesModal"
             v-if="!session.isSpectator"
