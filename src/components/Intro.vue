@@ -3,14 +3,15 @@
     <img src="static/apple-icon.png" alt="" class="logo" />
     <div>
       <h1>La nuit tombe sur le village</h1>
-      <p class="intro-copy">Pour jouer autour d’une table, ajoute les joueurs. À distance, crée une partie en ligne et partage le lien.</p>
+      <p class="intro-copy">Prépare les places, attribue les rôles, puis partage un lien pour que chacun rejoigne la partie depuis son téléphone.</p>
       <button class="menu-trigger" type="button" @click="toggleMenu">
         <font-awesome-icon icon="cog" /> Ouvrir le menu
       </button>
       <div class="quick-start">
-        <div><span class="step-number">1</span><span><strong>Ajouter les joueurs</strong><small>Onglet Joueurs ou touche <kbd>A</kbd></small></span></div>
-        <div><span class="step-number">2</span><span><strong>Créer une partie en ligne</strong><small>Onglet En ligne ou touche <kbd>H</kbd></small></span></div>
-        <div><span class="step-number">3</span><span><strong>Inviter les joueurs</strong><small>Copier le lien joueur ; <kbd>J</kbd> permet de rejoindre</small></span></div>
+        <div><span class="step-number">1</span><span><strong>Créer les places</strong><small>Onglet Joueurs : ajuster le nombre, puis renommer les jetons</small></span></div>
+        <div><span class="step-number">2</span><span><strong>Préparer les rôles</strong><small>Choisir un script, attribuer les personnages et régler le rôle du Bourré</small></span></div>
+        <div><span class="step-number">3</span><span><strong>Inviter les joueurs</strong><small>Créer une partie en ligne ; chacun rejoint le lien et prend un siège libre</small></span></div>
+        <div><span class="step-number">4</span><span><strong>Révéler puis masquer les rôles</strong><small>Le Conteur contrôle ce que chaque téléphone affiche</small></span></div>
       </div>
       <div class="footer">
         Projet libre (GPL-3.0), adapté de

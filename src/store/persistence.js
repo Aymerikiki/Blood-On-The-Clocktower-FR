@@ -55,6 +55,10 @@ module.exports = store => {
         role:
           store.state.roles.get(player.role) ||
           store.getters.rolesJSONbyId.get(player.role) ||
+          {},
+        shownRole:
+          store.state.roles.get(player.shownRole) ||
+          store.getters.rolesJSONbyId.get(player.shownRole) ||
           {}
       }))
     );
@@ -67,6 +71,7 @@ module.exports = store => {
     const [spectator, sessionId] = JSON.parse(localStorage.getItem("session"));
     store.commit("session/setSpectator", spectator);
     store.commit("session/setSessionId", sessionId);
+    if (spectator) store.commit("players/clearPrivateRoles");
   }
 
   // listen to mutations
@@ -151,6 +156,7 @@ module.exports = store => {
       case "players/set":
       case "players/swap":
       case "players/move":
+      case "players/clearPrivateRoles":
         if (state.players.players.length) {
           localStorage.setItem(
             "players",
@@ -158,7 +164,8 @@ module.exports = store => {
               state.players.players.map(player => ({
                 ...player,
                 // simplify the stored data
-                role: player.role.id || {}
+                role: player.role.id || {},
+                shownRole: player.shownRole.id || {}
               }))
             )
           );

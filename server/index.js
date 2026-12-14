@@ -166,15 +166,17 @@ wss.on("connection", function connection(ws, req) {
         break;
       case '"direct"':
         // handle "direct" messages differently
-        console.log(
-          new Date(),
-          wss.clients.size,
-          ws.channel,
-          ws.playerId,
-          data
-        );
         try {
           const dataToPlayer = JSON.parse(data)[1];
+          if (
+            ws.playerId !== "host" &&
+            Object.entries(dataToPlayer).some(
+              ([playerId, [command]]) =>
+                playerId !== "host" || command !== "getGamestate"
+            )
+          ) {
+            return;
+          }
           channels[ws.channel].forEach(function each(client) {
             if (
               client !== ws &&
@@ -190,6 +192,9 @@ wss.on("connection", function connection(ws, req) {
         }
         break;
       default:
+        if (messageType === '"rolesRevealed"' && ws.playerId !== "host") {
+          return;
+        }
         // all other messages
         console.log(
           new Date(),

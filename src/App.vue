@@ -28,6 +28,7 @@
     </transition>
     <TownSquare></TownSquare>
     <Menu ref="menu"></Menu>
+    <SeatPickerModal />
     <EditionModal />
     <FabledModal />
     <RolesModal />
@@ -47,6 +48,7 @@ import { version } from "../package.json";
 import TownSquare from "./components/TownSquare";
 import TownInfo from "./components/TownInfo";
 import Menu from "./components/Menu";
+import SeatPickerModal from "./components/modals/SeatPickerModal";
 import RolesModal from "./components/modals/RolesModal";
 import EditionModal from "./components/modals/EditionModal";
 import Intro from "./components/Intro";
@@ -72,6 +74,7 @@ export default {
     TownInfo,
     TownSquare,
     Menu,
+    SeatPickerModal,
     EditionModal,
     RolesModal,
     Gradients

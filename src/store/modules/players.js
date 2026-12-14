@@ -2,6 +2,7 @@ const NEWPLAYER = {
   name: "",
   id: "",
   role: {},
+  shownRole: {},
   reminders: [],
   isVoteless: false,
   isDead: false,
@@ -76,6 +77,7 @@ const actions = {
         if (player.role.team !== "traveler") {
           player.role = {};
         }
+        player.shownRole = {};
         player.reminders = [];
         return player;
       });
@@ -101,6 +103,12 @@ const mutations = {
   },
   set(state, players = []) {
     state.players = players;
+  },
+  clearPrivateRoles(state) {
+    state.players.forEach(player => {
+      player.role = {};
+      player.shownRole = {};
+    });
   },
   /**
   The update mutation also has a property for isFromSockets

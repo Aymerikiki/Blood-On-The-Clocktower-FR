@@ -27,7 +27,8 @@ const state = () => ({
   voteHistory: [],
   markedPlayer: -1,
   isVoteHistoryAllowed: true,
-  isRolesDistributed: false
+  isRolesDistributed: false,
+  areRolesRevealed: false
 });
 
 const getters = {};
@@ -52,7 +53,9 @@ const mutations = {
   setVoteHistoryAllowed: set("isVoteHistoryAllowed"),
   claimSeat: set("claimedSeat"),
   distributeRoles: set("isRolesDistributed"),
+  setRolesRevealed: set("areRolesRevealed"),
   setSessionId(state, sessionId) {
+    if (!sessionId) state.areRolesRevealed = false;
     state.sessionId = sessionId
       .toLocaleLowerCase()
       .replace(/[^0-9a-z]/g, "")

@@ -121,6 +121,9 @@ export default {
     },
     assignRoles() {
       if (this.selectedRoles <= this.nonTravelers && this.selectedRoles) {
+        if (this.$store.state.session.areRolesRevealed) {
+          this.$store.commit("session/setRolesRevealed", false);
+        }
         // generate list of selected roles and randomize it
         const roles = Object.values(this.roleSelection)
           .map(roles =>
@@ -136,6 +139,11 @@ export default {
         this.players.forEach(player => {
           if (player.role.team !== "traveler" && roles.length) {
             const value = roles.pop();
+            this.$store.commit("players/update", {
+              player,
+              property: "shownRole",
+              value: {}
+            });
             this.$store.commit("players/update", {
               player,
               property: "role",

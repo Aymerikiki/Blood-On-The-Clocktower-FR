@@ -1,6 +1,6 @@
 <template>
   <Modal v-if="modals.role && availableRoles.length" @close="close">
-    <h3>
+    <h3 v-if="!pendingDrunkRole">
       Choisir un personnage pour
       {{
         playerIndex >= 0 && players.length
@@ -8,7 +8,31 @@
           : "les bluffs"
       }}
     </h3>
-    <ul class="tokens" v-if="tab === 'editionRoles' || !otherTravelers.size">
+    <h3 v-else>Le Bourré croit être…</h3>
+    <div
+      class="drunk-settings"
+      v-if="currentPlayer && currentPlayer.role.id === 'drunk' && !pendingDrunkRole"
+    >
+      <p>
+        Personnage montré au joueur :
+        <strong>{{ currentPlayer.shownRole.name || "pas encore choisi" }}</strong>
+      </p>
+      <button type="button" class="button" @click="startDrunkBelief(currentPlayer.role)">
+        Choisir son personnage supposé
+      </button>
+    </div>
+    <button
+      v-if="pendingDrunkRole"
+      type="button"
+      class="button back-button"
+      @click="pendingDrunkRole = null"
+    >
+      Retour aux rôles
+    </button>
+    <ul
+      class="tokens"
+      v-if="!pendingDrunkRole && (tab === 'editionRoles' || !otherTravelers.size)"
+    >
       <li
         v-for="role in availableRoles"
         :class="[role.team]"
@@ -18,7 +42,7 @@
         <Token :role="role" />
       </li>
     </ul>
-    <ul class="tokens" v-if="tab === 'otherTravelers' && otherTravelers.size">
+    <ul class="tokens" v-if="!pendingDrunkRole && tab === 'otherTravelers' && otherTravelers.size">
       <li
         v-for="role in otherTravelers.values()"
         :class="[role.team]"
@@ -28,9 +52,19 @@
         <Token :role="role" />
       </li>
     </ul>
+    <ul class="tokens" v-if="pendingDrunkRole">
+      <li
+        v-for="role in townsfolkRoles"
+        :class="[role.team]"
+        :key="role.id"
+        @click="setDrunkBelief(role)"
+      >
+        <Token :role="role" />
+      </li>
+    </ul>
     <div
       class="button-group"
-      v-if="playerIndex >= 0 && otherTravelers.size && !session.isSpectator"
+      v-if="!pendingDrunkRole && playerIndex >= 0 && otherTravelers.size && !session.isSpectator"
     >
       <span
         class="button"
@@ -57,6 +91,18 @@ export default {
   components: { Token, Modal },
   props: ["playerIndex"],
   computed: {
+    currentPlayer() {
+      return this.playerIndex >= 0 ? this.players[this.playerIndex] : null;
+    },
+    townsfolkRoles() {
+      return [...this.roles.values()].filter(
+        role =>
+          role.team === "townsfolk" &&
+          !this.players.some(
+            player => player !== this.currentPlayer && player.role.id === role.id
+          )
+      );
+    },
     availableRoles() {
       const availableRoles = [];
       const players = this.$store.state.players.players;
@@ -79,7 +125,8 @@ export default {
   },
   data() {
     return {
-      tab: "editionRoles"
+      tab: "editionRoles",
+      pendingDrunkRole: null
     };
   },
   methods: {
@@ -91,7 +138,11 @@ export default {
           role
         });
       } else {
-        if (this.session.isSpectator && role.team === "traveler") return;
+        if (this.session.isSpectator) return;
+        if (role.id === "drunk" && !this.session.isSpectator) {
+          this.startDrunkBelief(role);
+          return;
+        }
         // assign to player
         const player = this.$store.state.players.players[this.playerIndex];
         this.$store.commit("players/update", {
@@ -99,12 +150,44 @@ export default {
           property: "role",
           value: role
         });
+        this.$store.commit("players/update", {
+          player,
+          property: "shownRole",
+          value: {}
+        });
       }
-      this.tab = "editionRoles";
-      this.$store.commit("toggleModal", "role");
+      this.close();
+    },
+    startDrunkBelief(role) {
+      this.pendingDrunkRole = role;
+      this.tab = "drunkRole";
+    },
+    setDrunkBelief(role) {
+      const player = this.currentPlayer;
+      if (!player) return;
+      if (this.session.areRolesRevealed) {
+        this.$store.commit("session/setRolesRevealed", false);
+      }
+      this.$store.commit("players/update", {
+        player,
+        property: "shownRole",
+        value: {}
+      });
+      this.$store.commit("players/update", {
+        player,
+        property: "role",
+        value: this.pendingDrunkRole
+      });
+      this.$store.commit("players/update", {
+        player,
+        property: "shownRole",
+        value: role
+      });
+      this.close();
     },
     close() {
       this.tab = "editionRoles";
+      this.pendingDrunkRole = null;
       this.toggleModal("role");
     },
     ...mapMutations(["toggleModal"])
@@ -145,4 +228,12 @@ ul.tokens li {
 #townsquare.spectator ul.tokens li.traveler {
   display: none;
 }
+
+.drunk-settings {
+  margin: 8px auto 14px;
+  text-align: center;
+  p { margin: 4px 0 8px; }
+}
+
+.back-button { display: block; margin: 0 auto 10px; }
 </style>

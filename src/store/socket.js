@@ -205,6 +205,14 @@ class LiveSession {
       case "pronouns":
         this._updatePlayerPronouns(params);
         break;
+      case "privateRole":
+        this._updatePrivateRole(params);
+        break;
+      case "rolesRevealed":
+        if (!this._isSpectator) return;
+        this._store.commit("session/setRolesRevealed", !!params);
+        if (!params) this._store.commit("players/clearPrivateRoles");
+        break;
     }
   }
 
@@ -286,6 +294,13 @@ class LiveSession {
         fabled: fabled.map(f => (f.isCustom ? f : { id: f.id })),
         ...(session.nomination ? { votes: session.votes } : {})
       });
+      if (session.areRolesRevealed) {
+        if (playerId) this.sendPrivateRole(playerId);
+        else this.sendPrivateRoles();
+        this._sendDirect(playerId, "rolesRevealed", true);
+      } else if (playerId) {
+        this._sendDirect(playerId, "rolesRevealed", false);
+      }
     }
   }
 
@@ -448,6 +463,9 @@ class LiveSession {
     if (this._isSpectator || property === "reminders") return;
     const index = this._store.state.players.players.indexOf(player);
     if (property === "role") {
+      if (this._store.state.session.areRolesRevealed && player.id) {
+        this.sendPrivateRole(player.id);
+      }
       if (value.team && value.team === "traveler") {
         // update local gamestate to remember this player as a traveler
         this._gamestate[index].roleId = value.id;
@@ -502,6 +520,21 @@ class LiveSession {
       // just update the player otherwise
       this._store.commit("players/update", { player, property, value });
     }
+  }
+
+  _updatePrivateRole({ index, roleId }) {
+    if (!this._isSpectator) return;
+    const player = this._store.state.players.players[index];
+    if (!player || player.id !== this._store.state.session.playerId) return;
+    const role =
+      this._store.state.roles.get(roleId) ||
+      this._store.getters.rolesJSONbyId.get(roleId) ||
+      {};
+    this._store.commit("players/update", {
+      player,
+      property: "role",
+      value: role
+    });
   }
 
   /**
@@ -643,29 +676,42 @@ class LiveSession {
       const player = players[index];
       if (!player) return;
       this._store.commit("players/update", { player, property, value });
+      if (this._store.state.session.areRolesRevealed) {
+        this._sendDirect(value, "rolesRevealed", true);
+        this.sendPrivateRole(value, index);
+      }
     }
     // update player session list as if this was a ping
     this._handlePing([true, value, 0]);
   }
 
-  /**
-   * Distribute player roles to all seated players in a direct message.
-   * This will be split server side so that each player only receives their own (sub)message.
-   */
-  distributeRoles() {
-    if (this._isSpectator) return;
-    const message = {};
-    this._store.state.players.players.forEach((player, index) => {
-      if (player.id && player.role) {
-        message[player.id] = [
-          "player",
-          { index, property: "role", value: player.role.id }
-        ];
-      }
+  sendPrivateRole(playerId, index) {
+    const players = this._store.state.players.players;
+    const playerIndex =
+      index === undefined
+        ? players.findIndex(player => player.id === playerId)
+        : index;
+    const player = players[playerIndex];
+    if (!player || player.id !== playerId) return;
+    const role =
+      player.role.id === "drunk" ? player.shownRole : player.role;
+    if (!role || !role.id) return;
+    this._sendDirect(playerId, "privateRole", {
+      index: playerIndex,
+      roleId: role.id
     });
-    if (Object.keys(message).length) {
-      this._send("direct", message);
-    }
+  }
+
+  sendPrivateRoles() {
+    this._store.state.players.players.forEach(player => {
+      if (player.id) this.sendPrivateRole(player.id);
+    });
+  }
+
+  setRolesRevealed(visible) {
+    if (this._isSpectator) return;
+    if (visible) this.sendPrivateRoles();
+    this._send("rolesRevealed", !!visible);
   }
 
   /**
@@ -854,10 +900,8 @@ export default store => {
       case "session/claimSeat":
         session.claimSeat(payload);
         break;
-      case "session/distributeRoles":
-        if (payload) {
-          session.distributeRoles();
-        }
+      case "session/setRolesRevealed":
+        session.setRolesRevealed(payload);
         break;
       case "session/nomination":
       case "session/setNomination":
@@ -905,11 +949,18 @@ export default store => {
       case "players/set":
       case "players/clear":
       case "players/add":
+      case "players/clearPrivateRoles":
         session.sendGamestate("", true);
         break;
       case "players/update":
         if (payload.property === "pronouns") {
           session.sendPlayerPronouns(payload);
+        } else if (
+          payload.property === "shownRole" &&
+          state.session.areRolesRevealed &&
+          payload.player.id
+        ) {
+          session.sendPrivateRole(payload.player.id);
         } else {
           session.sendPlayer(payload);
         }
@@ -923,5 +974,6 @@ export default store => {
     store.commit("session/setSpectator", true);
     store.commit("session/setSessionId", sessionId);
     store.commit("toggleGrimoire", true);
+    store.commit("players/clearPrivateRoles");
   }
 };

@@ -10,7 +10,8 @@
           'no-vote': player.isVoteless,
           you: session.sessionId && player.id && player.id === session.playerId,
           'vote-yes': session.votes[index],
-          'vote-lock': voteLocked
+          'vote-lock': voteLocked,
+          'role-visible': session.isSpectator && session.areRolesRevealed && player.id === session.playerId && player.role.id
         },
         player.role.team
       ]"
@@ -117,6 +118,12 @@
 
       <transition name="fold">
         <ul class="menu" v-if="isMenuOpen">
+          <li
+            v-if="!session.isSpectator && player.role.id === 'drunk'"
+            class="role-note"
+          >
+            Le Bourré croit être : {{ player.shownRole.name || "à choisir" }}
+          </li>
           <li
             @click="changePronouns"
             v-if="
@@ -642,6 +649,10 @@ li.move:not(.from) .player .overlay svg.move {
   animation: townsfolk-glow 5s ease-in-out infinite;
 }
 
+#townsquare.spectator.public.roles-revealed .player.role-visible .token {
+  transform: perspective(400px) rotateY(0deg);
+}
+
 /****** Marked icon ******/
 .player .marked {
   position: absolute;
@@ -814,6 +825,13 @@ li.move:not(.from) .player .overlay svg.move {
     &:hover {
       color: white;
     }
+  }
+
+  li.role-note {
+    cursor: default;
+    color: #f1cf8b;
+    font-size: 0.78rem;
+    &:hover { color: #f1cf8b; }
   }
 
   svg {
